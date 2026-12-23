@@ -1,35 +1,398 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    
-    <meta charset="UTF-8">
-    
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>RDA Lab. School and College, bogura</title>
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
-
-    <link rel="icon" href="school-solid-full.svg" type="image/svg+xml">
-
-    <link rel="stylesheet" href="style.css">
-
-    link
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>HZ Tv</title>
+<style>
+:root{--bg:#000;--pill:#1c1c1e;--pill2:#242426;--gold:#ffb020}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#fff;font:15px system-ui,sans-serif;overflow:hidden;color-scheme:dark}
+[hidden]{display:none!important}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:900px;margin:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--pill2);border:0;border-radius:12px;padding:10px 12px}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.round{width:48px;height:48px;border-radius:50%;background:var(--pill);display:grid;place-items:center;padding:0;flex:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header,#now,#bar{display:flex;align-items:center;gap:10px;padding:10px 16px}
+#badge{background:var(--pill);border-radius:30px;padding:12px 18px;margin-right:auto;font-weight:800}
+#badge b{color:var(--gold)}
+#count{margin-left:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--pill2);display:grid;place-items:center;overflow:hidden;flex:none;font-weight:700}
+.logo img{width:100%;height:100%;object-fit:contain}
+#title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:600;min-width:0}
+main{flex:1;display:flex;align-items:center;min-height:0}
+#stage{position:relative;width:100%;aspect-ratio:16/9;max-height:100%;background:#000}
+video{width:100%;height:100%;object-fit:contain}
+#status,#ctl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}
+#status{pointer-events:none;text-shadow:0 1px 4px #000}
+#status button{pointer-events:auto}
+#spin{width:38px;height:38px;border-radius:50%;border:3px solid #444;border-top-color:var(--gold);animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#ctl{flex-direction:row;gap:28px;background:#0007;opacity:0;pointer-events:none;transition:opacity .2s}
+#ctl.show{opacity:1;pointer-events:auto}
+#bar{justify-content:space-between}
+#strip{overflow-x:auto;height:112px;flex:none;scrollbar-width:none;cursor:grab}
+#track{position:relative;height:100%}
+.ch{position:absolute;top:6px;width:84px;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ch .logo{width:68px;height:68px;border:3px solid transparent}
+.ch.on .logo{border-color:var(--gold);box-shadow:0 0 14px var(--gold)}
+.ch span:last-child{font-size:12px;width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#exit{display:none}
+.full header,.full #now,.full #bar{display:none}
+.full #app{position:fixed;inset:0;max-width:none;height:auto;padding:0}
+.full main,.full #stage{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+.full #strip{position:absolute;bottom:0;left:0;right:0;background:#000b;transition:opacity .25s,transform .25s}
+.full #exit{display:grid;position:absolute;top:14px;right:14px;z-index:2;transition:opacity .25s}
+.full.idle #strip{opacity:0;transform:translateY(100%);pointer-events:none}
+.full.idle #exit{opacity:.25}
+/* If the browser refuses orientation.lock(), rotate the app ourselves */
+@media (orientation:portrait){.full #app{inset:auto;top:0;left:100vw;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}}
+dialog{margin:auto;width:min(94vw,460px);max-height:90dvh;background:var(--pill);color:#fff;border:0;border-radius:20px;padding:16px}
+dialog::backdrop{background:#000c}
+dialog form,#setup,#results{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.gold{background:var(--gold);color:#000;font-weight:700}
+#results button{text-align:left;flex:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:3s!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <header>
-        <div id="h-top">
-            <p>Leatest Notice</p>
-            <marquee behavior="scroll" direction="left">২০২৬ - ২৭ শিক্ষাবর্ষে একাদশ শ্রেণীতে ভর্তি বিজ্ঞপ্তি। | ২০২৬ - ২৭ শিক্ষাবর্ষে একাদশ শ্রেণীতে ভর্তি বিজ্ঞপ্তি। | ২০২৬ - ২৭ শিক্ষাবর্ষে একাদশ শ্রেণীতে ভর্তি বিজ্ঞপ্তি। | ২০২৬ - ২৭ শিক্ষাবর্ষে একাদশ শ্রেণীতে ভর্তি বিজ্ঞপ্তি। | ২০২৬ - ২৭ শিক্ষাবর্ষে একাদশ শ্রেণীতে ভর্তি বিজ্ঞপ্তি। | </marquee>
-        </div>
+<div id="app">
+<header>
+  <div id="badge">HZ<b>TV</b><span id="count">0/0</span></div>
+  <button class="round" id="lockBtn" aria-label="Setup"></button>
+  <button class="round" id="findBtn" aria-label="Search channels"></button>
+</header>
+<div id="now"><span class="logo" id="nowLogo"></span><div id="title">No channel</div></div>
+<main><div id="stage">
+  <video id="v" playsinline preload="none"></video>
+  <div id="ctl"><button class="round" id="prev" aria-label="Previous channel"></button><button class="round" id="play" aria-label="Play or pause"></button><button class="round" id="next" aria-label="Next channel"></button></div>
+  <div id="status" role="status"><div id="spin" hidden></div><div id="msg"></div><button id="retry" hidden>Retry</button></div>
+  <button class="round" id="exit" aria-label="Exit fullscreen"></button>
+</div></main>
+<div id="bar"><button class="round" id="mute" aria-label="Mute"></button><button class="round" id="max" aria-label="Fullscreen"></button></div>
+<nav id="strip" aria-label="Channels"><div id="track"></div></nav>
+</div>
 
-        <div id="h-mid">
-            <h1>RDA LAB. SCHOOL AND COLLEGE, BOGURA</h1>    
-            <p>পল্লী উন্নয়ন একাডেমি (আরডিএ), শেরপুর, বগুড়া</p>
-            <p>School Code: 110959    College EIIN: 119811</p>
-        </div>
+<dialog id="gate"><form id="gateForm">
+  <label for="pass">Passcode</label><input id="pass" type="password" inputmode="numeric" autocomplete="off">
+  <div id="gateMsg" role="alert"></div>
+  <div class="row"><button type="button" data-close>Cancel</button><button class="gold">Unlock</button></div>
+</form></dialog>
 
-    </header>
+<dialog id="panel"><div id="setup">
+  <b>Playlists</b>
+  <select id="lists" aria-label="Saved playlists"></select>
+  <input id="name" placeholder="Playlist name">
+  <input id="url" type="url" placeholder="M3U or M3U8 URL">
+  <input id="file" type="file" accept=".m3u,.m3u8" aria-label="Upload playlist file">
+  <textarea id="raw" rows="3" placeholder="Or paste M3U text"></textarea>
+  <button class="gold" id="save">Save and load</button>
+  <div id="info" role="status"></div>
+  <label><input type="checkbox" id="saver"> Data saver (lower video quality)</label>
+  <div class="row"><button id="del">Delete playlist</button><button id="clear">Clear cache</button></div>
+  <div class="row"><input id="newPass" type="password" placeholder="New passcode (4+)"><button id="setPass">Change passcode</button></div>
+  <button data-close>Close</button>
+</div></dialog>
+
+<dialog id="search"><div id="setup2">
+  <div class="row"><input id="q" type="search" placeholder="Search name or group"><button data-close style="flex:none">Close</button></div>
+  <div id="results"></div>
+</div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), v = $('v'), strip = $('strip'), track = $('track'), body = document.body;
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('hz.' + k)) ?? d } catch { return d } },
+  set(k, x) { try { localStorage.setItem('hz.' + k, JSON.stringify(x)); return true } catch { return false } },
+  del(k) { try { localStorage.removeItem('hz.' + k) } catch {} }
+};
+const DEMO = [
+  { name: 'DEMO | Big Buck Bunny', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
+  { name: 'DEMO | Apple test stream', url: 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8' }
+];
+let channels = [], cur = 0, hls, tries = 0, gen = 0, retryTimer, idleTimer, last = 0, still = 0, moving = 0, recovered = false;
+
+/* Icons */
+const P = {
+  lockBtn: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4', findBtn: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5',
+  prev: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', play: 'M8 5v14M16 5v14', max: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  exit: 'M6 6l12 12M18 6L6 18'
+};
+const icon = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+for (const k in P) $(k).innerHTML = icon(P[k]);
+const muteIcon = () => $('mute').innerHTML = icon('M4 9h4l5-4v14l-5-4H4z' + (v.muted ? 'M17 9l5 6M22 9l-5 6' : 'M17 8a6 6 0 010 8'));
+
+/* Playlist parsing, yielding so large lists don't freeze the UI */
+async function parse(text, base) {
+  const link = s => { try { const u = new URL(s, base); return /^https?:$/.test(u.protocol) ? u.href : '' } catch { return '' } };
+  if (/#EXT-X-/.test(text)) return base ? [{ name: 'Live stream', url: base }] : [];
+  const out = [], lines = text.split(/\r?\n/);
+  let meta;
+  for (let i = 0; i < lines.length; i++) {
+    if (i % 3000 === 2999) await new Promise(r => setTimeout(r));
+    const l = lines[i].trim();
+    if (l.startsWith('#EXTINF')) {
+      const a = {};
+      const rest = l.replace(/([\w-]+)="([^"]*)"/g, (_, k, x) => (a[k] = x, ''));
+      meta = { name: rest.slice(rest.indexOf(',') + 1).trim(), logo: a['tvg-logo'] && link(a['tvg-logo']), group: a['group-title'] };
+    } else if (l && l[0] !== '#') {
+      const url = link(l);
+      if (url) out.push({ ...meta, name: meta?.name || 'Channel ' + (out.length + 1), url });
+      meta = null;
+    }
+  }
+  return out;
+}
+const label = c => c.group ? `${c.group} | ${c.name}` : c.name;
+function logo(el, c) {
+  const initials = () => el.textContent = c.name.replace(/^DEMO \| /, '').slice(0, 2).toUpperCase();
+  if (!c.logo) return initials();
+  const img = new Image();
+  img.loading = 'lazy'; img.alt = ''; img.decoding = 'async'; img.onerror = initials; img.src = c.logo;
+  el.replaceChildren(img);
+}
+
+/* Channel shelf: only items near the viewport exist in the DOM */
+const W = 84, nodes = new Map();
+function draw() {
+  track.style.width = channels.length * W + 'px';
+  const a = Math.max(0, Math.floor(strip.scrollLeft / W) - 4);
+  const b = Math.min(channels.length, Math.ceil((strip.scrollLeft + strip.clientWidth) / W) + 4);
+  for (const [i, n] of nodes) if (i < a || i >= b) { n.remove(); nodes.delete(i) }
+  for (let i = a; i < b; i++) {
+    let n = nodes.get(i);
+    if (!n) {
+      n = document.createElement('button'); n.className = 'ch'; n.style.left = i * W + 'px'; n.dataset.i = i;
+      const pic = document.createElement('span'), t = document.createElement('span');
+      pic.className = 'logo'; logo(pic, channels[i]); t.textContent = channels[i].name;
+      n.append(pic, t); track.append(n); nodes.set(i, n);
+    }
+    n.classList.toggle('on', i === cur);
+  }
+}
+const center = () => { strip.scrollLeft = cur * W - (strip.clientWidth - W) / 2; draw() };
+
+/* Playback */
+function status(text = '', busy = false, fail = false) { $('msg').textContent = text; $('spin').hidden = !busy; $('retry').hidden = !fail }
+function teardown() { clearTimeout(retryTimer); retryTimer = 0; hls?.destroy(); hls = null; v.removeAttribute('src'); v.load() }
+function start() {
+  const c = channels[cur]; if (!c) return;
+  teardown();
+  const mine = ++gen, saver = store.get('saver', false);
+  still = moving = last = 0; recovered = false;
+  status(tries ? `Reconnecting (${tries} of 5)` : 'Loading', true);
+  const isHls = /\.m3u8(\?|$)/i.test(c.url) || (tries % 2 === 1 && !/\.(mp4|webm|mp3)(\?|$)/i.test(c.url));
+  if (isHls && window.Hls?.isSupported()) {
+    hls = new Hls({ startLevel: 0, capLevelToPlayerSize: true, maxBufferLength: saver ? 15 : 30, maxMaxBufferLength: 60,
+      backBufferLength: 15, liveSyncDurationCount: 4, abrBandWidthFactor: .75, abrBandWidthUpFactor: .6 });
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      if (!saver) return;
+      let cap = 0; hls.levels.forEach((l, i) => { if (l.height && l.height <= 480) cap = i });
+      hls.autoLevelCapping = cap;
+    });
+    hls.on(Hls.Events.ERROR, (_, e) => {
+      if (mine !== gen || !e.fatal) return;
+      if (e.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError() } else reconnect();
+    });
+    hls.loadSource(c.url); hls.attachMedia(v);
+  } else v.src = c.url;
+  resume();
+}
+function resume() {
+  v.play().catch(e => {
+    if (e.name !== 'NotAllowedError') return;
+    v.muted = true; muteIcon();
+    v.play().catch(() => status('Tap the video, then press play'));
+  });
+}
+function reconnect() {
+  if (retryTimer) return;
+  if (tries >= 5) { teardown(); return status('This channel isn’t responding. Try again or pick another.', false, true) }
+  const wait = 2 ** tries++;
+  status(`Connection lost. Retrying in ${wait}s`, true);
+  retryTimer = setTimeout(start, wait * 1000);
+}
+function select(i) {
+  if (!channels.length) return;
+  cur = (i + channels.length) % channels.length; tries = 0;
+  const c = channels[cur];
+  $('title').textContent = label(c); logo($('nowLogo'), c);
+  $('count').textContent = `${cur + 1}/${channels.length}`;
+  store.set('last', cur); center(); start();
+}
+v.onplaying = () => status();
+v.onwaiting = () => status('Buffering', true);
+v.onerror = () => { if (v.getAttribute('src')) reconnect() };
+v.onended = reconnect;
+setInterval(() => { // stall watchdog
+  if (v.paused || retryTimer || document.hidden) return;
+  if (v.currentTime !== last) { last = v.currentTime; still = 0; if (++moving > 5) tries = 0 }
+  else { moving = 0; if ((still += 2) >= (last ? 14 : 24)) reconnect() }
+}, 2000);
+addEventListener('online', () => { if (!$('retry').hidden || retryTimer) { tries = 0; start() } });
+
+/* Controls, fullscreen */
+function wake() {
+  body.classList.remove('idle'); clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => { body.classList.add('idle'); $('ctl').classList.remove('show') }, 3500);
+}
+async function enter() {
+  body.classList.add('full'); window.HZAndroid?.full(true); wake(); center();
+  const el = document.documentElement;
+  try { await (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el) } catch {}
+  try { await screen.orientation.lock('landscape') } catch {} // CSS rotation covers refusal
+  center();
+}
+function leave() {
+  body.classList.remove('full', 'idle'); window.HZAndroid?.full(false);
+  try { screen.orientation.unlock() } catch {}
+  if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  center();
+}
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => {
+  if (!document.fullscreenElement && !document.webkitFullscreenElement && body.classList.contains('full')) leave();
+});
+$('max').onclick = enter; $('exit').onclick = leave;
+$('stage').onclick = e => { if (!e.target.closest('button')) { $('ctl').classList.toggle('show'); wake() } };
+$('prev').onclick = () => { select(cur - 1); wake() };
+$('next').onclick = () => { select(cur + 1); wake() };
+$('play').onclick = () => { if (v.paused) resume(); else { v.pause(); clearTimeout(retryTimer); retryTimer = 0; status('Paused') } wake() };
+$('retry').onclick = () => { tries = 0; start() };
+$('mute').onclick = () => { v.muted = !v.muted; store.set('muted', v.muted); muteIcon() };
+
+/* Shelf input: touch scrolls natively, mouse drags */
+let drag, dragged = false, frame;
+const axis = e => body.classList.contains('full') && innerHeight > innerWidth ? e.clientY : e.clientX;
+strip.onscroll = () => { wake(); cancelAnimationFrame(frame); frame = requestAnimationFrame(draw) };
+strip.onpointerdown = e => { dragged = false; if (e.pointerType === 'mouse') drag = { at: axis(e), left: strip.scrollLeft } };
+addEventListener('pointermove', e => { if (!drag) return; const d = axis(e) - drag.at; if (Math.abs(d) > 6) dragged = true; strip.scrollLeft = drag.left - d });
+addEventListener('pointerup', () => drag = null);
+strip.onclick = e => { const b = e.target.closest('.ch'); if (b && !dragged) select(+b.dataset.i) };
+addEventListener('resize', center);
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
+  wake();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); select(cur + (e.key === 'ArrowRight' ? 1 : -1)) }
+  else if (e.key === 'f') body.classList.contains('full') ? leave() : enter();
+  else if (e.key === 'm') $('mute').click();
+  else if (e.key === 'Escape') leave();
+});
+
+/* Search */
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+function find() {
+  const q = $('q').value.toLowerCase(), out = [];
+  for (let i = 0; i < channels.length && out.length < 100; i++) {
+    if (!label(channels[i]).toLowerCase().includes(q)) continue;
+    const b = document.createElement('button'); b.textContent = label(channels[i]);
+    b.onclick = () => { $('search').close(); select(i) };
+    out.push(b);
+  }
+  if (!out.length) out.push('No channels match. Try a shorter name.');
+  $('results').replaceChildren(...out);
+}
+$('findBtn').onclick = () => { $('q').value = ''; find(); $('search').showModal() };
+$('q').oninput = find;
+
+/* Passcode: a screen lock for casual users, not encryption */
+async function hash(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hztv:' + s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+$('lockBtn').onclick = () => { $('pass').value = $('gateMsg').textContent = ''; $('gate').showModal() };
+$('gateForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!crypto.subtle) return $('gateMsg').textContent = 'Open the app over HTTPS to unlock Setup.';
+  if (await hash($('pass').value) !== (store.get('pass') || await hash('1234'))) return $('gateMsg').textContent = 'Wrong passcode. Try again.';
+  $('gate').close(); fillLists(); $('saver').checked = store.get('saver', false); $('panel').showModal();
+};
+$('setPass').onclick = async () => {
+  const p = $('newPass').value;
+  if (p.length < 4) return info('Use at least 4 characters.');
+  info(store.set('pass', await hash(p)) ? 'Passcode changed.' : 'Couldn’t save the passcode.');
+  $('newPass').value = '';
+};
+
+/* Playlists */
+const info = t => $('info').textContent = t;
+const lists = () => store.get('lists', []);
+function fillLists() {
+  $('lists').replaceChildren(new Option('Demo channels', ''), ...lists().map(l => new Option(l.name, l.id)));
+  $('lists').value = store.get('cur', '');
+  info(`${channels.length} channels loaded.`);
+}
+async function download(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw Error('Server returned ' + r.status); return await r.text() }
+  finally { clearTimeout(t) }
+}
+function show(list, at = 0) {
+  channels = list; nodes.clear(); track.replaceChildren(); strip.scrollLeft = 0;
+  select(at < list.length ? at : 0);
+}
+async function open(id, at) {
+  const l = lists().find(x => x.id === id);
+  if (!l) return show(DEMO, at);
+  status('Loading playlist', true);
+  try {
+    let text = store.get('text.' + id);
+    if (!text) { text = await download(l.url); store.set('text.' + id, text) }
+    const found = await parse(text, l.url);
+    if (!found.length) throw Error('No channels found');
+    show(found, at);
+  } catch { status('Couldn’t load the playlist. Check your connection, or open Setup.') }
+}
+$('save').onclick = async () => {
+  $('save').disabled = true; info('Loading');
+  try {
+    const url = $('url').value.trim(), f = $('file').files[0];
+    const text = f ? await f.text() : $('raw').value.trim() || (url && await download(url));
+    if (!text) throw Error('Add a URL, a file or M3U text');
+    const base = f || $('raw').value.trim() ? undefined : url;
+    const found = await parse(text, base);
+    if (!found.length) throw Error('No channels found');
+    const id = String(Date.now()), name = $('name').value.trim() || f?.name || 'Playlist ' + (lists().length + 1);
+    const cached = store.set('text.' + id, text);
+    const kept = (cached || base) && store.set('lists', [...lists(), { id, name, url: base }]);
+    if (kept) store.set('cur', id);
+    show(found); fillLists();
+    info(`${found.length} channels loaded.` + (kept ? '' : ' Too large to save, so it lasts until you close the app.'));
+    $('url').value = $('raw').value = $('name').value = $('file').value = '';
+  } catch (e) { info(`${e.message}. If it’s a URL, the server may block browsers; upload the file instead.`) }
+  $('save').disabled = false;
+};
+$('lists').onchange = async e => { store.set('cur', e.target.value); await open(e.target.value); info(`${channels.length} channels loaded.`) };
+$('del').onclick = () => {
+  const id = $('lists').value; if (!id) return;
+  store.set('lists', lists().filter(l => l.id !== id)); store.del('text.' + id); store.set('cur', '');
+  show(DEMO); fillLists();
+};
+$('clear').onclick = () => {
+  lists().forEach(l => { if (l.url) store.del('text.' + l.id) }); // keep uploaded and pasted lists
+  store.del('last'); window.caches?.keys().then(k => k.forEach(n => caches.delete(n)));
+  info('Cache cleared. URL playlists download again next time.');
+};
+$('saver').onchange = e => { store.set('saver', e.target.checked); start() };
+
+/* PWA: inline manifest (absolute URLs) plus a small offline shell */
+const art = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#000"/><text x="256" y="300" text-anchor="middle" font-family="sans-serif" font-size="140" font-weight="800" fill="#ffb020">HZTV</text></svg>');
+if (location.protocol.startsWith('http')) {
+  const m = document.createElement('link'); m.rel = 'manifest';
+  m.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({ name: 'HZ Tv', short_name: 'HZ Tv', start_url: location.href.split('#')[0],
+    display: 'standalone', background_color: '#000', theme_color: '#000', icons: [{ src: art, sizes: 'any', type: 'image/svg+xml' }] }));
+  document.head.append(m);
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+}
+v.muted = store.get('muted', false); muteIcon();
+open(store.get('cur', ''), store.get('last', 0));
+</script>
 </body>
 </html>

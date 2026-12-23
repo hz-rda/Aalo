@@ -1,0 +1,37 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Arrange the Android project
+        run: |
+          mkdir -p app/src/main/java/tv/hz/app app/src/main/assets app/src/main/res/drawable
+          cp MainActivity.java app/src/main/java/tv/hz/app/
+          cp AndroidManifest.xml app/src/main/
+          cp index.html app/src/main/assets/
+          # Bundle hls.js so the app does not fetch it on every start
+          curl -fsSL https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js -o app/src/main/assets/hls.min.js
+          sed -i 's#https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js#hls.min.js#' app/src/main/assets/index.html
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48"><path android:fillColor="#000000" android:pathData="M0,0h48v48H0z"/><path android:fillColor="#FFB020" android:pathData="M17,12L37,24L17,36z"/></vector>' > app/src/main/res/drawable/icon.xml
+          cat > settings.gradle <<'G'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          G
+          cat > app/build.gradle <<'G'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+              namespace 'tv.hz.app'
+              compileSdk 34
+              defaultConfig { applicationId 'tv.hz.app'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          G
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: HZTv-apk, path: app/build/outputs/apk/debug/app-debug.apk }
